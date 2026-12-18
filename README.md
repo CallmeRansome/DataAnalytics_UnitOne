@@ -7,7 +7,11 @@ This project explores the relationship between medical insurance charges and var
 Data was extracted from website repository Kaggle and the file was copied into the environment via the terminal
 
 The data was then imported into the notebook using read_csv.'file_name'
-Once within the note book the data was read and cleaned for analysis. Pandas, matplotlib and Seaborn were used to conduct the analysis on the data.
+
+Once within the note book the data was read and cleaned for analysis.
+
+## Descriptive Anaysis
+Pandas, matplotlib and Seaborn were used to conduct the analysis on the data.
 
 Copilot was used to support the labelling of the boxplot. Through it I was able to provide more clarity on what the graph was detailing
 
