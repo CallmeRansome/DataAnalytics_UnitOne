@@ -13,3 +13,7 @@ Copilot was used to support the labelling of the boxplot. Through it I was able 
 
 ## Relationship Analysis
 The relationship between BMI and charge was investigated with a scatter graph. To further understand this relationship we condisdered whether smoking was a mediating factor
+
+## Geographic Analysis
+Investigate whether region posed an influence on the charges incurred by clients we looked at the mean charges across regions and also looked at population levels to ascertain whether the difference could be explained by differing population levels.
+From the two bar charts we see that policy holders in the South east have incurred the highest charges and to see whether these charges were reflective of population size we compared population count. Seeing that the population levels reflected the difference in charges it will be important to investigate whether other factors such as regional average age, number of dependents or regional smoker levels also show a similar pattern
