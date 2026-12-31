@@ -34,12 +34,23 @@ def classify_smoker(smoker):
 
 df['smoker'] = df["smoker"].apply(classify_smoker)
 
-def classify_gender(gender):
-    if gender == "female":
+def classify_gender(sex):
+    if sex == "female":
         return "female"
     else:
         return "male"
-df['gender'] = df['gender'].apply(classify_gender)
+df['gender'] = df['sex'].apply(classify_gender)
+
+def classify_region(region):
+    if region == "northeast":
+        return "North East"
+    elif region == "northwest":
+        return "North West"
+    elif region == "southeast":
+        return "South East"
+    else:
+        return "South West"
+df['region'] = df["region"].apply(classify_region)
 
 st.sidebar.header("Filters")
 
@@ -70,4 +81,14 @@ selected_gender = st.sidebar.selectbox(
     ]
 )
 
-selected_smoker = st.sidebar.multiselect("Select BMI", options=df['bmi'], default=df['bmi'])
+selected_region = st.sidebar.selectbox(
+    "Select Region",
+    [
+        "Select All Regions",
+        "North East",
+        "North West",
+        "South East",
+        "South West"
+
+    ]
+)
