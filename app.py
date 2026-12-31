@@ -13,7 +13,61 @@ def load_data():
     return df
 df = load_data()
 
-st.sidebar.header("Filter Data")
-selected_region = st.sidebar.multiselect("Select Region", options=df["region"].unique(), default=df["region"].unique())
+def classify_bmi(bmi):
+    if bmi < 18.5:
+        return "Underweight"
+    elif bmi < 25:
+        return "Healthy Weight"
+    elif bmi < 30:
+        return "Overweight"
+    else:
+        return "Obese"
+
+df["BMI"] = df["bmi"].apply(classify_bmi)
+
+
+def classify_smoker(smoker):
+    if smoker == "yes":
+        return ("Smoker")
+    else:
+        return "Non-Smoker"
+
+df['smoker'] = df["smoker"].apply(classify_smoker)
+
+def classify_gender(gender):
+    if gender == "female":
+        return "female"
+    else:
+        return "male"
+df['gender'] = df['gender'].apply(classify_gender)
+
+st.sidebar.header("Filters")
+
+selected_bmi = st.sidebar.selectbox(
+    "Select BMI Category",
+    [
+        "All BMI Categories",
+        "Underweight",
+          "Healthy Weight",
+          "Overweight",
+          "Obese"
+          ]
+)
+
+selected_smoker = st.sidebar.selectbox(
+    "Select Smoking Status",
+    [
+        "Smoker",
+        "Non-Smoker"
+    ]
+)
+
+selected_gender = st.sidebar.selectbox(
+    "Select Client Gender",
+    [
+        "Female",
+        "Male"
+    ]
+)
 
 selected_smoker = st.sidebar.multiselect("Select BMI", options=df['bmi'], default=df['bmi'])
