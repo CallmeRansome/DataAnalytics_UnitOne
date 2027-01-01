@@ -1,94 +1,175 @@
 import streamlit as st
 import pandas as pd
-from datetime import datetime
 
-#Set up page configuration
-st.set_page_config(page_title="NCC Insurance Dashboard", layout="wide")
+from bmi_utils import classify_bmi
+from region_utils import classify_region
+
+
+# ----------------------------------
+# PAGE CONFIGURATION
+# ----------------------------------
+
+st.set_page_config(
+    page_title="NCC Insurance Dashboard",
+    layout="wide"
+)
+
 st.title("Insurance Data Dashboard")
 
-#helper functions
-st.cache_data
+
+# ----------------------------------
+# LOAD DATA
+# ----------------------------------
+
+@st.cache_data
 def load_data():
-    df = pd.read_csv("insurance.csv")
-    return df
-df = load_data()
+    return pd.read_csv("insurance.csv")
 
-def classify_bmi(bmi):
-    if bmi < 18.5:
-        return "Underweight"
-    elif bmi < 25:
-        return "Healthy Weight"
-    elif bmi < 30:
-        return "Overweight"
-    else:
-        return "Obese"
 
-df["BMI"] = df["bmi"].apply(classify_bmi)
+df = load_data().copy()
 
+
+#-----------------------------------
+#DATA CLEANING
+#-----------------------------------
+
+df["charges"] = df["charges"].round(2)
+
+# ----------------------------------
+# HELPER FUNCTIONS
+# ----------------------------------
 
 def classify_smoker(smoker):
     if smoker == "yes":
-        return ("Smoker")
+        return "Smoker"
     else:
         return "Non-Smoker"
 
-df['smoker'] = df["smoker"].apply(classify_smoker)
 
 def classify_gender(sex):
     if sex == "female":
-        return "female"
+        return "Female"
     else:
-        return "male"
-df['gender'] = df['sex'].apply(classify_gender)
+        return "Male"
 
-def classify_region(region):
-    if region == "northeast":
-        return "North East"
-    elif region == "northwest":
-        return "North West"
-    elif region == "southeast":
-        return "South East"
-    else:
-        return "South West"
-df['region'] = df["region"].apply(classify_region)
+
+# ----------------------------------
+# CREATE CLASSIFICATION COLUMNS
+# ----------------------------------
+
+# Keep numerical BMI and add its classification
+df["bmi"] = df["bmi"].apply(classify_bmi)
+
+# Update existing region column
+df["region"] = df["region"].apply(classify_region)
+
+# Update existing smoking column
+df["smoker"] = df["smoker"].apply(classify_smoker)
+
+# Update existing sex column
+df["sex"] = df["sex"].apply(classify_gender)
+
+
+# ----------------------------------
+# SIDEBAR FILTERS
+# ----------------------------------
 
 st.sidebar.header("Filters")
 
+
+# BMI Filter
 selected_bmi = st.sidebar.selectbox(
     "Select BMI Category",
-    [
-        "All BMI Categories",
-        "Underweight",
-          "Healthy Weight",
-          "Overweight",
-          "Obese"
-          ]
+    ["All Categories"] +
+    sorted(df["bmi"].dropna().unique().tolist())
 )
 
+
+# Region Filter
+selected_region = st.sidebar.selectbox(
+    "Select Region",
+    ["All Regions"] +
+    sorted(df["region"].dropna().unique().tolist())
+)
+
+
+# Smoking Filter
 selected_smoker = st.sidebar.selectbox(
     "Select Smoking Status",
     [
+        "All Smoking Statuses",
         "Smoker",
         "Non-Smoker"
     ]
 )
 
+
+# Gender Filter
 selected_gender = st.sidebar.selectbox(
     "Select Client Gender",
     [
+        "All Genders",
         "Female",
         "Male"
     ]
 )
 
-selected_region = st.sidebar.selectbox(
-    "Select Region",
-    [
-        "Select All Regions",
-        "North East",
-        "North West",
-        "South East",
-        "South West"
 
+# ----------------------------------
+# APPLY FILTERS
+# ----------------------------------
+
+filtered_df = df.copy()
+
+
+# BMI Filter
+if selected_bmi != "All Categories":
+    filtered_df = filtered_df[
+        filtered_df["bmi"] == selected_bmi
     ]
+
+
+# Region Filter
+if selected_region != "All Regions":
+    filtered_df = filtered_df[
+        filtered_df["region"] == selected_region
+    ]
+
+
+# Smoking Filter
+if selected_smoker != "All Smoking Statuses":
+    filtered_df = filtered_df[
+        filtered_df["smoker"] == selected_smoker
+    ]
+
+
+# Gender Filter
+if selected_gender != "All Genders":
+    filtered_df = filtered_df[
+        filtered_df["sex"] == selected_gender
+    ]
+
+
+
+
+
+# ----------------------------------
+# DISPLAY RESULTS
+# ----------------------------------
+
+st.subheader("Filtered Insurance Data")
+
+st.dataframe(
+    filtered_df,
+    use_container_width=True
+)
+
+
+# ----------------------------------
+# DASHBOARD METRICS
+# ----------------------------------
+
+st.metric(
+    "Total Clients",
+    len(filtered_df)
 )
